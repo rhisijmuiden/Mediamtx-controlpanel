@@ -19,6 +19,13 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - *Update now* on macOS failed while building, because launchd starts the updater without HOME and TMPDIR. (#34)
 - The macOS installer always builds with its own .NET 10 SDK, in /private/tmp: building a downloaded version through the /tmp link failed (*Update now*). (#34)
 - The macOS installer checks free ports with netstat instead of lsof, which could hang for a long time on a Mac. (#34)
+- **Proxmox CT template**: every release now has a ready-made Proxmox container template (`mediamtx-panel-<version>-debian-13-amd64.tar.zst`) with the panel, .NET 10, ffmpeg and MediaMTX installed. Add it in Proxmox under *storage* → **CT Templates** → **Download from URL** and create containers from it with **Create CT**. At its first start the container makes its own secrets and one-time administrator password, and its console shows only the panel address, login and password (the password disappears once you have chosen your own). Built by the new *Proxmox CT template* workflow, which the Release workflow runs for every release. (#31)
+
+### Changed
+
+- The Debian 13 installer works on any bare Debian 13 system with systemd: bare metal, a VM or a container. In a container without systemd (such as Docker) it explains what to use instead. (#31)
+- The installers ask less: one choice between the default settings and *Advanced* (components, port, admin, addresses). After the installation they show only the panel address, the administrator login and the one-time password; everything else is set up in the web interface. (#31)
+- Containers made by `create-lxc.sh` no longer get a random root password that was printed at the end; set one under *Advanced* or use `pct enter <CTID>`. (#31)
 
 ### Fixed
 
