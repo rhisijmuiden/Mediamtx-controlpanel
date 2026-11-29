@@ -174,15 +174,19 @@ needed_ports() {
   printf '%s\n' "8554/tcp RTSP" "1935/tcp RTMP" "8890/udp SRT" "8888/tcp HLS" "8889/tcp WebRTC" "8189/udp WebRTC" "9997/tcp MediaMTX-API" "9996/tcp MediaMTX-playback"
 }
 
+# Local ports in use, one "<port>/<tcp|udp>" per line. netstat instead of lsof: lsof can hang for a long
+# time on a Mac (it looks at every open file of every process).
+ports_in_use() {
+  netstat -an -p tcp 2>/dev/null | awk '$NF == "LISTEN" { n = split($4, a, "."); print a[n] "/tcp" }'
+  netstat -an -p udp 2>/dev/null | awk '$1 ~ /^udp/ { n = split($4, a, "."); print a[n] "/udp" }'
+}
+
 check_ports() {
-  local port proto what busy=""
+  local port what busy="" in_use
+  info "Checking that the ports are free…"
+  in_use="$(ports_in_use | sort -u)"
   while read -r port what; do
-    proto="${port#*/}"; port="${port%/*}"
-    if [[ "$proto" == tcp ]]; then
-      lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && busy+=" $port/$proto ($what)"
-    else
-      lsof -nP -iUDP:"$port" >/dev/null 2>&1 && busy+=" $port/$proto ($what)"
-    fi
+    grep -qx "$port" <<<"$in_use" && busy+=" $port ($what)"
   done < <(needed_ports)
   [[ -z "$busy" ]] || die "These ports are already in use on this Mac:${busy}.
     Stop the program that uses them, choose another panel port (PANEL_PORT=…), or install with --panel-only."

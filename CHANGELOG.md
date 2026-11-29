@@ -15,6 +15,7 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - **macOS (Mac mini) as a server**: `deploy/macos/install.sh` installs the panel and MediaMTX on a Mac with Apple Silicon or Intel (macOS 13 or newer) as launchd services that start at boot, with the same questions, one-time password and paths as the Debian installer. It builds a self-contained panel for the Mac's chip, keeps the Mac awake and lets it restart after a power failure, allows the services through the macOS firewall and installs ffmpeg with Homebrew for Restream. *Update now* under Info, the release channels and backups work the same as on Debian. (#32)
 - Host statistics (CPU, memory, load, network, uptime) of a MediaMTX server on the same Mac as the panel, without node_exporter. (#32)
 - Step-by-step installation guide for macOS (Mac mini): [docs/install-macos.md](docs/install-macos.md).
+- The macOS installer checks free ports with netstat instead of lsof, which could hang for a long time on a Mac. (#34)
 
 ### Fixed
 

@@ -37,11 +37,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install (unattended, from this checkout)
+        timeout-minutes: 30
         run: |
           sw_vers
           uname -m
           sudo INTERACTIVE=no KEEP_AWAKE=no INSTALL_FFMPEG=no ADMIN_PASSWORD='Ci-Passw0rd-123' \
-            bash deploy/macos/install.sh --yes
+            bash -x deploy/macos/install.sh --yes
 
       - name: Check the panel, MediaMTX and the auth hook
         run: |
