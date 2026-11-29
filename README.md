@@ -19,6 +19,7 @@ A control panel for [MediaMTX](https://github.com/bluenviron/mediamtx), written 
 - **Languages**: English (default), Dutch, German and French; everyone can pick their own language.
 - **Info and updates**: the current version and build, a changelog of every version, with an update check against GitHub every 24 hours and on demand, on a **Stable** or **Test** release channel, and an **Update now** button that installs the update from the web interface.
 - **Proxmox**: create an LXC container with the panel and MediaMTX using a single command in the Proxmox shell (see [Proxmox LXC](#proxmox-lxc)).
+- **macOS**: run the panel and MediaMTX on a Mac mini (Apple Silicon or Intel) as launchd services (see [macOS (Mac mini)](#macos-mac-mini)).
 
 **Install on Proxmox VE** by pasting this into the Proxmox host shell (details in [Proxmox LXC](#proxmox-lxc)):
 
@@ -30,6 +31,12 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-co
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/debian/install.sh)"
+```
+
+**Install on a Mac** (for example a Mac mini as a server, Apple Silicon or Intel) by running this in Terminal (details in [macOS (Mac mini)](#macos-mac-mini)):
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)"
 ```
 
 ## How it works
@@ -544,6 +551,84 @@ userdel mediamtx-panel; userdel mediamtx
 ```
 
 This deletes the database and recordings too.
+
+## macOS (Mac mini)
+
+The script `deploy/macos/install.sh` installs the panel, and if you want MediaMTX, on a Mac that is used as a server, such as a Mac mini. It works on Apple Silicon (M1 and newer) and Intel Macs with macOS 13 (Ventura) or newer. Both run as background services (launchd) that start when the Mac starts, also when nobody is logged in.
+
+### Requirements
+
+- macOS 13 or newer, Apple Silicon or Intel.
+- An administrator account (the script runs with `sudo`).
+- Internet access to `dot.net` and `api.nuget.org` (a temporary .NET SDK to build the panel) and `github.com` (sources and MediaMTX).
+- About 2 GB of free memory and 2 GB of disk space during the installation.
+- Free ports: the panel port (8080), and with a local MediaMTX also 8554, 1935, 8890/udp, 8888, 8889, 8189/udp, 9996 and 9997.
+- Optional: [Homebrew](https://brew.sh). When it is installed, the script installs ffmpeg with it for [Restream](#restream).
+
+### Install
+
+1. Open **Terminal** on the Mac (or log in over SSH).
+2. Run (it asks for your password once):
+
+   ```bash
+   sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)"
+   ```
+
+3. Choose **Panel + MediaMTX** or **Panel only**, then **Default** settings or **Configure yourself** (port, administrator, addresses, MediaMTX version).
+4. Answer whether the Mac should stay awake. For a server the answer is yes: the Mac then never sleeps (the display may still turn off) and starts again by itself after a power failure.
+5. Check the summary and confirm. The panel is built on the Mac for its own chip, which takes a few minutes. At the end the script prints the panel address, the login and a one-time password. The panel asks you to choose your own password at the first login.
+
+When the macOS firewall is on, the script allows the panel and MediaMTX through it. When **FileVault** is on, a Mac waits for someone to log in after a restart before the services start; for a Mac mini without a screen, turn FileVault off or restart with `sudo fdesetup authrestart`.
+
+| What | Where |
+|---|---|
+| Program | `/opt/mediamtx-panel` (self-contained, no separate .NET needed) |
+| Settings | `/etc/mediamtx-panel/panel.env` |
+| Database, settings from the panel, keys | `/var/lib/mediamtx-panel` |
+| MediaMTX | `/opt/mediamtx`, configuration `/etc/mediamtx/mediamtx.yml`, recordings `/var/lib/mediamtx/recordings` |
+| Logs | `/var/log/mediamtx-panel/panel.log`, `/var/log/mediamtx/mediamtx.log` (rotated at 10 MB) |
+| Services | `/Library/LaunchDaemons/org.mediamtx-panel.*.plist` |
+
+The locations are the same as on Debian, so a backup made on Debian can be restored on the Mac and the other way around.
+
+Useful commands:
+
+```bash
+sudo launchctl kickstart -k system/org.mediamtx-panel.panel      # restart the panel
+sudo launchctl kickstart -k system/org.mediamtx-panel.mediamtx   # restart MediaMTX
+sudo launchctl print system/org.mediamtx-panel.panel             # status
+tail -f /var/log/mediamtx-panel/panel.log                         # log
+```
+
+### Unattended install
+
+The same options and variables as the [Debian installer](#unattended-install-1) work, plus:
+
+| Option / variable | Default | Meaning |
+|---|---|---|
+| `--no-keep-awake` / `KEEP_AWAKE=no` | the Mac stays awake | Leave the energy settings alone |
+| `INSTALL_FFMPEG` | `auto` | `auto`: with Homebrew when it is there, `no`: never |
+
+```bash
+sudo PUBLIC_HOST=stream.example.com bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)" _ --yes
+```
+
+### Updating
+
+**Info → Update now** in the panel works on the Mac just like on Debian (with a local copy and an automatic roll-back), and so do the [release channels](#release-channels). From Terminal:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)" _ update
+```
+
+### Removing
+
+```bash
+# Removes the services and programs, keeps the database, settings and recordings
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)" _ uninstall
+# Removes everything, including the database and recordings
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)" _ uninstall --purge
+```
 
 ## Adding a MediaMTX server
 
