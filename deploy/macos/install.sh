@@ -83,8 +83,10 @@ ok()   { printf "${c_ok}[✓]${c_off} %s\n" "$*"; }
 warn() { printf "${c_warn}[!]${c_off} %s\n" "$*"; }
 die()  { printf "${c_err}[✗]${c_off} %s\n" "$*" >&2; exit 1; }
 
-# '|| true': head closing the pipe makes tr exit with SIGPIPE, which pipefail would turn into a failure.
-random_secret() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom 2>/dev/null | head -c "${1:-24}" || true; }
+# Reads a fixed amount of random data first: when SIGPIPE is ignored (CI runners, some launchers), the
+# BSD tr of macOS keeps reading an endless /dev/urandom after head has gone. 4 KB gives ~1000 characters.
+# '|| true': the last head closing the pipe may make tr fail, which pipefail would turn into a failure.
+random_secret() { head -c 4096 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' 2>/dev/null | head -c "${1:-24}" || true; }
 
 usage() {
   cat <<USAGE
