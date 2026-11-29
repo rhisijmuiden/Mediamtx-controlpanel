@@ -74,7 +74,9 @@ LABEL_MTX=org.mediamtx-panel.mediamtx
 LABEL_UPDATE=org.mediamtx-panel.update
 LABEL_LOGS=org.mediamtx-panel.logrotate
 FIREWALL=/usr/libexec/ApplicationFirewall/socketfilterfw
-WORK=/tmp/mediamtx-panel-install
+# The real path: /tmp is a link to /private/tmp, and building through the link makes the Razor
+# compiler see every page twice ("hintName … must be unique").
+WORK=/private/tmp/mediamtx-panel-install
 
 # ---------------------------------------------------------------- helpers
 c_info="\033[1;34m"; c_ok="\033[1;32m"; c_warn="\033[1;33m"; c_err="\033[1;31m"; c_off="\033[0m"
