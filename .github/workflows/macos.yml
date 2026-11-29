@@ -81,6 +81,8 @@ jobs:
 
       - name: Host statistics of the Mac
         run: |
+          # The installer ran as root from this checkout; give the build folders back to the runner.
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" "$HOME/.local/share/NuGet" "$HOME/.nuget" 2>/dev/null || true
           curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --install-dir "$RUNNER_TEMP/dotnet"
           "$RUNNER_TEMP/dotnet/dotnet" test tests/MediaMtxPanel.Tests/MediaMtxPanel.Tests.csproj --filter "FullyQualifiedName~MacHostStatsTests" -v normal
