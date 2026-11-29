@@ -136,6 +136,9 @@ macos_version() { sw_vers -productVersion 2>/dev/null || echo 0; }
 preflight() {
   [[ "$(uname -s)" == "Darwin" ]] || die "This installer is made for macOS. On Debian use deploy/debian/install.sh, on Proxmox deploy/proxmox/create-lxc.sh."
   [[ $EUID -eq 0 ]] || die "Run this script with sudo (sudo bash …)."
+  # launchd (the "Update now" job) starts us without HOME and TMPDIR; .NET cannot create its locks then.
+  [[ -n "${HOME:-}" ]] || export HOME=/var/root
+  [[ -n "${TMPDIR:-}" ]] || export TMPDIR=/tmp/
   local major
   major="$(macos_version | cut -d. -f1)"
   (( major >= 13 )) || die "macOS 13 (Ventura) or newer is needed; this Mac runs macOS $(macos_version)."
@@ -573,6 +576,12 @@ PLIST
     <string>${UPDATER}</string>
     <string>--request</string>
   </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/var/root</string>
+    <key>TMPDIR</key><string>/tmp/</string>
+    <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin</string>
+  </dict>
   <key>WatchPaths</key>
   <array>
     <string>${data_physical}/update-request</string>
