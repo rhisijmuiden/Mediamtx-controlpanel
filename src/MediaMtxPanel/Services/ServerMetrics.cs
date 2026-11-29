@@ -33,7 +33,10 @@ public class ServerMetricsReader(IHttpClientFactory httpClientFactory, ILogger<S
 
     /// <summary>Whether host statistics can be read for this server at all.</summary>
     public static bool IsSupported(MediaServer server) =>
-        !string.IsNullOrWhiteSpace(server.MetricsUrl) || (IsLocal(server) && File.Exists("/proc/stat"));
+        !string.IsNullOrWhiteSpace(server.MetricsUrl) || (IsLocal(server) && LocalSupported);
+
+    /// <summary>Linux (/proc) and macOS (Mach host statistics) can be read without node_exporter.</summary>
+    private static bool LocalSupported => File.Exists("/proc/stat") || OperatingSystem.IsMacOS();
 
     public async Task<HostMetrics?> GetAsync(MediaServer server, CancellationToken ct = default)
     {
@@ -48,6 +51,8 @@ public class ServerMetricsReader(IHttpClientFactory httpClientFactory, ILogger<S
                 metrics = await ReadNodeExporterAsync(server, ct);
             else if (IsLocal(server) && File.Exists("/proc/stat"))
                 metrics = ReadLocalProc(server);
+            else if (IsLocal(server) && OperatingSystem.IsMacOS())
+                metrics = ReadLocalMac(server);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or FormatException)
         {
@@ -105,6 +110,17 @@ public class ServerMetricsReader(IHttpClientFactory httpClientFactory, ILogger<S
         var sample = new RawSample(DateTime.UtcNow, total - idle, total, rx, tx);
         var (cpuPct, rxRate, txRate) = Rates(server.Id, sample);
         return new HostMetrics(cpuPct, cores, load, memTotal, memUsed, rxRate, txRate, uptime, "local");
+    }
+
+    // ------------------------------------------------------------------ local macOS
+
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private HostMetrics ReadLocalMac(MediaServer server)
+    {
+        var mac = MacHostStats.Read();
+        var sample = new RawSample(DateTime.UtcNow, mac.CpuBusy, mac.CpuTotal, mac.NetRx, mac.NetTx);
+        var (cpuPct, rxRate, txRate) = Rates(server.Id, sample);
+        return new HostMetrics(cpuPct, mac.Cores, mac.Load1, mac.MemTotal, mac.MemUsed, rxRate, txRate, mac.Uptime, "local");
     }
 
     // ------------------------------------------------------------------ node_exporter

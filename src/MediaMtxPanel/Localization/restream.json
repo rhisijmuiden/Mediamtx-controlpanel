@@ -4,10 +4,10 @@
     "de": "Restream",
     "fr": "Restream"
   },
-  "ffmpeg is not installed on the panel server, so restreaming cannot start. Install it (apt install ffmpeg) and restart the panel.": {
-    "nl": "ffmpeg is niet geïnstalleerd op de panelserver, dus restreamen kan niet starten. Installeer het (apt install ffmpeg) en herstart het paneel.",
-    "de": "ffmpeg ist auf dem Panel-Server nicht installiert, daher kann das Restreaming nicht starten. Installiere es (apt install ffmpeg) und starte das Panel neu.",
-    "fr": "ffmpeg n'est pas installé sur le serveur du panneau, le restreaming ne peut donc pas démarrer. Installez-le (apt install ffmpeg) et redémarrez le panneau."
+  "ffmpeg is not installed on the panel server, so restreaming cannot start. Install it (apt install ffmpeg, or brew install ffmpeg on macOS) and restart the panel.": {
+    "nl": "ffmpeg is niet geïnstalleerd op de panelserver, dus restreamen kan niet starten. Installeer het (apt install ffmpeg, of brew install ffmpeg op macOS) en herstart het paneel.",
+    "de": "ffmpeg ist auf dem Panel-Server nicht installiert, daher kann das Restreaming nicht starten. Installiere es (apt install ffmpeg oder brew install ffmpeg unter macOS) und starte das Panel neu.",
+    "fr": "ffmpeg n'est pas installé sur le serveur du panneau, le restreaming ne peut donc pas démarrer. Installez-le (apt install ffmpeg, ou brew install ffmpeg sur macOS) et redémarrez le panneau."
   },
   "Send this stream on to YouTube, Twitch, Facebook or any RTMP(S) server. While the stream is live, the panel reads it from the server and forwards it to every enabled target; it starts and stops by itself. Every target uses as much upload bandwidth on the panel server as the stream itself.": {
     "nl": "Stuur deze stream door naar YouTube, Twitch, Facebook of elke RTMP(S)-server. Zolang de stream live is, leest het paneel hem van de server en stuurt hem door naar elk ingeschakeld doel; dit start en stopt vanzelf. Elk doel gebruikt evenveel uploadbandbreedte op de panelserver als de stream zelf.",

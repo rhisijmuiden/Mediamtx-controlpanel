@@ -28,9 +28,9 @@ public sealed record UpdaterStatusFile
 
 /// <summary>
 /// "Update now" under Info. The panel runs without root rights, so it only asks for an update: it creates
-/// a request file that a systemd path unit watches, and the updater installs the newest release of the
-/// release channel as root, with a local copy and a roll-back, then restarts the panel. Only on Debian/LXC
-/// installations made with the installers (which set the updater up); never in Docker.
+/// a request file that a systemd path unit (a launchd WatchPaths job on macOS) watches, and the updater
+/// installs the newest release of the release channel as root, with a local copy and a roll-back, then
+/// restarts the panel. Only on Debian/LXC and macOS installations made with the installers (which set the updater up); never in Docker.
 /// </summary>
 public sealed partial class PanelUpdater(
     IOptions<PanelOptions> options,
@@ -64,7 +64,7 @@ public sealed partial class PanelUpdater(
 
     /// <summary>The installers set the updater up; Docker and development runs have none.</summary>
     public bool Available =>
-        OperatingSystem.IsLinux() && !webPort.InContainer && !string.IsNullOrWhiteSpace(StateDirectory)
+        (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) && !webPort.InContainer && !string.IsNullOrWhiteSpace(StateDirectory)
         && Directory.Exists(StateDirectory) && File.Exists(options.Value.UpdaterCommand);
 
     public bool Busy => State is UpdaterState.BackingUp or UpdaterState.Starting or UpdaterState.Running;

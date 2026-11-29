@@ -1,0 +1,99 @@
+name: macOS
+
+# Installs the panel with deploy/macos/install.sh on a real Mac, Apple Silicon and Intel, the way a
+# Mac mini server would get it: checks the launchd services, MediaMTX with the panel's auth hook,
+# "Update now" from the Info window (launchd WatchPaths + updater), the host statistics and the
+# removal again.
+on:
+  pull_request:
+    paths:
+      - "deploy/macos/**"
+      - "deploy/mediamtx-panel-update.sh"
+      - "deploy/mediamtx.yml"
+      - "src/MediaMtxPanel/Services/MacHostStats.cs"
+      - "src/MediaMtxPanel/Services/ServerMetrics.cs"
+      - "src/MediaMtxPanel/Services/PanelUpdater.cs"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install on macOS (${{ matrix.chip }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            chip: Apple Silicon
+          - runner: macos-15-intel
+            chip: Intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install (unattended, from this checkout)
+        run: |
+          sw_vers
+          uname -m
+          sudo INTERACTIVE=no KEEP_AWAKE=no INSTALL_FFMPEG=no ADMIN_PASSWORD='Ci-Passw0rd-123' \
+            bash deploy/macos/install.sh --yes
+
+      - name: Check the panel, MediaMTX and the auth hook
+        run: |
+          set -x
+          curl -fsS http://127.0.0.1:8080/healthz
+          sudo launchctl print system/org.mediamtx-panel.panel | grep -q 'state = running'
+          for _ in $(seq 1 30); do lsof -nP -iTCP:8554 -sTCP:LISTEN >/dev/null && break; sleep 2; done
+          sudo launchctl print system/org.mediamtx-panel.mediamtx | grep -q 'state = running'
+          # Both run as their own hidden service account.
+          ps -axo user=,command= | grep -E '^mediamtx-panel .*/opt/mediamtx-panel/MediaMtxPanel'
+          ps -axo user=,command= | grep -E '^mediamtx .*/opt/mediamtx/mediamtx'
+          # MediaMTX asks the panel about every request: the panel's API account works, a wrong password not.
+          pw="$(sudo grep '^MediaMtx__ApiPassword=' /etc/mediamtx-panel/panel.env | cut -d= -f2-)"
+          curl -fsS -u "panel:${pw}" http://127.0.0.1:9997/v3/paths/list
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u panel:wrong http://127.0.0.1:9997/v3/paths/list)" = 401
+          # The one-time password is not kept on disk.
+          if sudo grep -q '^Panel__AdminPassword=' /etc/mediamtx-panel/panel.env; then exit 1; fi
+          test -s /var/log/mediamtx-panel/panel.log
+          sudo launchctl print system/org.mediamtx-panel.update | grep -q update-request
+
+      - name: Update now (as the Info window asks for it)
+        run: |
+          sudo -u mediamtx-panel touch /var/lib/mediamtx-panel/update-request
+          state=""
+          for _ in $(seq 1 300); do
+            state="$(sudo cat /var/lib/mediamtx-panel-update/status.json 2>/dev/null | grep '"State"' || true)"
+            case "$state" in *succeeded*|*failed*) break ;; esac
+            sleep 5
+          done
+          sudo cat /var/lib/mediamtx-panel-update/update.log || true
+          echo "$state"
+          case "$state" in *succeeded*) ;; *) exit 1 ;; esac
+          curl -fsS http://127.0.0.1:8080/healthz
+          ls -l /private/var/backups/mediamtx-panel/
+
+      - name: Host statistics of the Mac
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --install-dir "$RUNNER_TEMP/dotnet"
+          "$RUNNER_TEMP/dotnet/dotnet" test tests/MediaMtxPanel.Tests/MediaMtxPanel.Tests.csproj --filter "FullyQualifiedName~MacHostStatsTests" -v normal
+
+      - name: Logs
+        if: always()
+        run: |
+          sudo tail -n 100 /var/log/mediamtx-panel/panel.log || true
+          sudo tail -n 50 /var/log/mediamtx/mediamtx.log || true
+          sudo cat /var/log/mediamtx-panel/update-launchd.log || true
+
+      - name: Uninstall
+        run: |
+          sudo bash deploy/macos/install.sh uninstall --purge
+          if sudo launchctl print system/org.mediamtx-panel.panel >/dev/null 2>&1; then exit 1; fi
+          if curl -fs http://127.0.0.1:8080/healthz; then exit 1; fi
+          test ! -e /opt/mediamtx-panel
+          if dscl . -read /Users/mediamtx-panel >/dev/null 2>&1; then exit 1; fi

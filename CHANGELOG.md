@@ -10,6 +10,11 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 
 ## [Unreleased]
 
+### Added
+
+- **macOS (Mac mini) as a server**: `deploy/macos/install.sh` installs the panel and MediaMTX on a Mac with Apple Silicon or Intel (macOS 13 or newer) as launchd services that start at boot, with the same questions, one-time password and paths as the Debian installer. It builds a self-contained panel for the Mac's chip, keeps the Mac awake and lets it restart after a power failure, allows the services through the macOS firewall and installs ffmpeg with Homebrew for Restream. *Update now* under Info, the release channels and backups work the same as on Debian. (#32)
+- Host statistics (CPU, memory, load, network, uptime) of a MediaMTX server on the same Mac as the panel, without node_exporter. (#32)
+
 ### Fixed
 
 - The release workflow read the version from a comment in the project file as well, so publishing a release failed.
