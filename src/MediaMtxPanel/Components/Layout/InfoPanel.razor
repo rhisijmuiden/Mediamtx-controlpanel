@@ -127,6 +127,8 @@
                             @L["Proxmox: run the installer with update and the container ID on the Proxmox host. Docker: pull the new code and run docker compose up -d --build."]
                         </div>
                         <pre class="cmd small mb-2">bash -c "$(curl -fsSL https://raw.githubusercontent.com/@Updates.Repository/@Updates.Branch/deploy/proxmox/create-lxc.sh)" _ update &lt;CTID&gt;</pre>
+                        <div class="small text-secondary mb-2">@L["macOS (Mac mini): run the macOS installer with update:"]</div>
+                        <pre class="cmd small mb-2">sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/@Updates.Repository/@Updates.Branch/deploy/macos/install.sh)" _ update</pre>
                         }
                     </AuthorizeView>
                 }

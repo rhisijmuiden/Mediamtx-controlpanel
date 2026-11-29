@@ -414,10 +414,10 @@
     "de": "Andere MediaMTX-Server: Passen Sie authHTTPAddress in deren mediamtx.yml an (pro Server unter Server angezeigt).",
     "fr": "Autres serveurs MediaMTX : mettez à jour authHTTPAddress dans leur mediamtx.yml (affiché par serveur sous Serveurs)."
   },
-  "The panel has to run as a service that restarts automatically, as the Proxmox installation does. Otherwise start it again yourself.": {
-    "nl": "Het paneel moet draaien als service die automatisch herstart, zoals bij de Proxmox-installatie. Start het anders zelf opnieuw.",
-    "de": "Das Panel muss als Dienst laufen, der automatisch neu startet, wie bei der Proxmox-Installation. Andernfalls starten Sie es selbst neu.",
-    "fr": "Le panneau doit fonctionner comme un service qui redémarre automatiquement, comme avec l'installation Proxmox. Sinon, relancez-le vous-même."
+  "The panel has to run as a service that restarts automatically, as the installers for Proxmox, Debian and macOS set it up. Otherwise start it again yourself.": {
+    "nl": "Het paneel moet draaien als service die automatisch herstart, zoals de installatiescripts voor Proxmox, Debian en macOS dat instellen. Start het anders zelf opnieuw.",
+    "de": "Das Panel muss als Dienst laufen, der automatisch neu startet, so wie es die Installationsskripte für Proxmox, Debian und macOS einrichten. Andernfalls starten Sie es selbst neu.",
+    "fr": "Le panneau doit fonctionner comme un service qui redémarre automatiquement, comme le configurent les scripts d'installation pour Proxmox, Debian et macOS. Sinon, relancez-le vous-même."
   },
   "Save and restart": {
     "nl": "Opslaan en herstarten",

@@ -163,5 +163,10 @@
     "nl": "De updater is niet gestart. Update één keer via de opdrachtregel om hem in te stellen.",
     "de": "Der Updater ist nicht gestartet. Aktualisiere einmal über die Kommandozeile, um ihn einzurichten.",
     "fr": "Le programme de mise à jour n'a pas démarré. Mettez à jour une fois depuis la ligne de commande pour le configurer."
+  },
+  "macOS (Mac mini): run the macOS installer with update:": {
+    "nl": "macOS (Mac mini): voer het macOS-installatiescript uit met update:",
+    "de": "macOS (Mac mini): Führen Sie das macOS-Installationsskript mit update aus:",
+    "fr": "macOS (Mac mini) : lancez le script d'installation macOS avec update :"
   }
 }
