@@ -33,7 +33,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-co
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/debian/install.sh)"
 ```
 
-**Install on a Mac** (for example a Mac mini as a server, Apple Silicon or Intel) by running this in Terminal (details in [macOS (Mac mini)](#macos-mac-mini)):
+**Install on a Mac** (for example a Mac mini as a server, Apple Silicon or Intel) by running this in Terminal (details in [macOS (Mac mini)](#macos-mac-mini) and the [step-by-step guide](docs/install-macos.md)):
 
 ```bash
 sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-controlpanel/main/deploy/macos/install.sh)"
@@ -553,6 +553,8 @@ userdel mediamtx-panel; userdel mediamtx
 This deletes the database and recordings too.
 
 ## macOS (Mac mini)
+
+**Step-by-step guide with screenshots of every question, port forwarding and troubleshooting: [docs/install-macos.md](docs/install-macos.md).**
 
 The script `deploy/macos/install.sh` installs the panel, and if you want MediaMTX, on a Mac that is used as a server, such as a Mac mini. It works on Apple Silicon (M1 and newer) and Intel Macs with macOS 13 (Ventura) or newer. Both run as background services (launchd) that start when the Mac starts, also when nobody is logged in.
 
