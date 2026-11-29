@@ -77,7 +77,7 @@ jobs:
           echo "$state"
           case "$state" in *succeeded*) ;; *) exit 1 ;; esac
           curl -fsS http://127.0.0.1:8080/healthz
-          ls -l /private/var/backups/mediamtx-panel/
+          sudo ls -l /private/var/backups/mediamtx-panel/
 
       - name: Host statistics of the Mac
         run: |
