@@ -337,16 +337,9 @@ remove_user() {
 # ---------------------------------------------------------------- build
 DOTNET=""
 
-# A temporary .NET SDK in $WORK, unless one of the right version is already installed.
+# Always a temporary .NET SDK of the right version in $WORK: an SDK that is already installed may be a
+# newer major version, which the dotnet command would pick and which may not build this version.
 ensure_sdk() {
-  local existing
-  existing="$(command -v dotnet 2>/dev/null || true)"
-  [[ -z "$existing" && -x /usr/local/share/dotnet/dotnet ]] && existing=/usr/local/share/dotnet/dotnet
-  if [[ -n "$existing" ]] && "$existing" --list-sdks 2>/dev/null | grep -q "^${DOTNET_CHANNEL%%.*}\."; then
-    DOTNET="$existing"
-    info "Using the installed .NET SDK ($("$DOTNET" --version))."
-    return 0
-  fi
   info "Downloading a temporary .NET ${DOTNET_CHANNEL} SDK to build the panel (removed afterwards)…"
   curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$WORK/dotnet-install.sh" || die "Could not download https://dot.net/v1/dotnet-install.sh."
   bash "$WORK/dotnet-install.sh" --channel "$DOTNET_CHANNEL" --install-dir "$WORK/dotnet" --no-path >"$WORK/dotnet-install.log" 2>&1 \

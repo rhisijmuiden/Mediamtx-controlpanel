@@ -17,6 +17,7 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - Step-by-step installation guide for macOS (Mac mini): [docs/install-macos.md](docs/install-macos.md).
 - The macOS installer could hang while making the passwords when it was started without a terminal (for example from a script). (#34)
 - *Update now* on macOS failed while building, because launchd starts the updater without HOME and TMPDIR. (#34)
+- The macOS installer always builds with its own .NET 10 SDK; a newer SDK on the Mac (for example .NET 11) broke the build. (#34)
 - The macOS installer checks free ports with netstat instead of lsof, which could hang for a long time on a Mac. (#34)
 
 ### Fixed
