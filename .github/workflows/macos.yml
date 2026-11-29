@@ -49,7 +49,8 @@ jobs:
           set -x
           curl -fsS http://127.0.0.1:8080/healthz
           sudo launchctl print system/org.mediamtx-panel.panel | grep -q 'state = running'
-          for _ in $(seq 1 30); do lsof -nP -iTCP:8554 -sTCP:LISTEN >/dev/null && break; sleep 2; done
+          for _ in $(seq 1 30); do netstat -an -p tcp | grep -qE '[.]8554 .*LISTEN' && break; sleep 2; done
+          netstat -an -p tcp | grep -qE '[.]8554 .*LISTEN'
           sudo launchctl print system/org.mediamtx-panel.mediamtx | grep -q 'state = running'
           # Both run as their own hidden service account.
           ps -axo user=,command= | grep -E '^mediamtx-panel .*/opt/mediamtx-panel/MediaMtxPanel'
@@ -60,7 +61,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -u panel:wrong http://127.0.0.1:9997/v3/paths/list)" = 401
           # The one-time password is not kept on disk.
           if sudo grep -q '^Panel__AdminPassword=' /etc/mediamtx-panel/panel.env; then exit 1; fi
-          test -s /var/log/mediamtx-panel/panel.log
+          sudo test -s /var/log/mediamtx-panel/panel.log
           sudo launchctl print system/org.mediamtx-panel.update | grep -q update-request
 
       - name: Update now (as the Info window asks for it)
