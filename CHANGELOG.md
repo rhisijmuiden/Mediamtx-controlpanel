@@ -10,6 +10,8 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Added
 
 - **macOS (Mac mini) as a server**: `deploy/macos/install.sh` installs the panel and MediaMTX on a Mac with Apple Silicon or Intel (macOS 13 or newer) as launchd services that start at boot, with the same questions, one-time password and paths as the Debian installer. It builds a self-contained panel for the Mac's chip, keeps the Mac awake and lets it restart after a power failure, allows the services through the macOS firewall and installs ffmpeg with Homebrew for Restream. *Update now* under Info, the release channels and backups work the same as on Debian. (#32)
@@ -112,7 +114,8 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - The Proxmox script picks the Debian template that matches the host's processor, so the container starts on x86 hosts. (#4)
 - The installer runs in a clean environment inside the container with an English locale, so the .NET build no longer stops. (#5)
 
-[Unreleased]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/releases/tag/v1.5.0
 [1.4.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/releases/tag/v1.4.0
 [1.3.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/commits/main
 [1.2.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/pull/12
