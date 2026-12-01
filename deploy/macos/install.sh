@@ -74,7 +74,9 @@ LABEL_MTX=org.mediamtx-panel.mediamtx
 LABEL_UPDATE=org.mediamtx-panel.update
 LABEL_LOGS=org.mediamtx-panel.logrotate
 FIREWALL=/usr/libexec/ApplicationFirewall/socketfilterfw
-WORK=/tmp/mediamtx-panel-install
+# The real path: /tmp is a link to /private/tmp, and building through the link makes the Razor
+# compiler see every page twice ("hintName … must be unique").
+WORK=/private/tmp/mediamtx-panel-install
 
 # ---------------------------------------------------------------- helpers
 c_info="\033[1;34m"; c_ok="\033[1;32m"; c_warn="\033[1;33m"; c_err="\033[1;31m"; c_off="\033[0m"
@@ -83,8 +85,10 @@ ok()   { printf "${c_ok}[✓]${c_off} %s\n" "$*"; }
 warn() { printf "${c_warn}[!]${c_off} %s\n" "$*"; }
 die()  { printf "${c_err}[✗]${c_off} %s\n" "$*" >&2; exit 1; }
 
-# '|| true': head closing the pipe makes tr exit with SIGPIPE, which pipefail would turn into a failure.
-random_secret() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom 2>/dev/null | head -c "${1:-24}" || true; }
+# Reads a fixed amount of random data first: when SIGPIPE is ignored (CI runners, some launchers), the
+# BSD tr of macOS keeps reading an endless /dev/urandom after head has gone. 4 KB gives ~1000 characters.
+# '|| true': the last head closing the pipe may make tr fail, which pipefail would turn into a failure.
+random_secret() { head -c 4096 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' 2>/dev/null | head -c "${1:-24}" || true; }
 
 usage() {
   cat <<USAGE
@@ -134,6 +138,9 @@ macos_version() { sw_vers -productVersion 2>/dev/null || echo 0; }
 preflight() {
   [[ "$(uname -s)" == "Darwin" ]] || die "This installer is made for macOS. On Debian use deploy/debian/install.sh, on Proxmox deploy/proxmox/create-lxc.sh."
   [[ $EUID -eq 0 ]] || die "Run this script with sudo (sudo bash …)."
+  # launchd (the "Update now" job) starts us without HOME and TMPDIR; .NET cannot create its locks then.
+  [[ -n "${HOME:-}" ]] || export HOME=/var/root
+  [[ -n "${TMPDIR:-}" ]] || export TMPDIR=/tmp/
   local major
   major="$(macos_version | cut -d. -f1)"
   (( major >= 13 )) || die "macOS 13 (Ventura) or newer is needed; this Mac runs macOS $(macos_version)."
@@ -174,15 +181,19 @@ needed_ports() {
   printf '%s\n' "8554/tcp RTSP" "1935/tcp RTMP" "8890/udp SRT" "8888/tcp HLS" "8889/tcp WebRTC" "8189/udp WebRTC" "9997/tcp MediaMTX-API" "9996/tcp MediaMTX-playback"
 }
 
+# Local ports in use, one "<port>/<tcp|udp>" per line. netstat instead of lsof: lsof can hang for a long
+# time on a Mac (it looks at every open file of every process).
+ports_in_use() {
+  netstat -an -p tcp 2>/dev/null | awk '$NF == "LISTEN" { n = split($4, a, "."); print a[n] "/tcp" }'
+  netstat -an -p udp 2>/dev/null | awk '$1 ~ /^udp/ { n = split($4, a, "."); print a[n] "/udp" }'
+}
+
 check_ports() {
-  local port proto what busy=""
+  local port what busy="" in_use
+  info "Checking that the ports are free…"
+  in_use="$(ports_in_use | sort -u)"
   while read -r port what; do
-    proto="${port#*/}"; port="${port%/*}"
-    if [[ "$proto" == tcp ]]; then
-      lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 && busy+=" $port/$proto ($what)"
-    else
-      lsof -nP -iUDP:"$port" >/dev/null 2>&1 && busy+=" $port/$proto ($what)"
-    fi
+    grep -qx "$port" <<<"$in_use" && busy+=" $port ($what)"
   done < <(needed_ports)
   [[ -z "$busy" ]] || die "These ports are already in use on this Mac:${busy}.
     Stop the program that uses them, choose another panel port (PANEL_PORT=…), or install with --panel-only."
@@ -328,16 +339,9 @@ remove_user() {
 # ---------------------------------------------------------------- build
 DOTNET=""
 
-# A temporary .NET SDK in $WORK, unless one of the right version is already installed.
+# Always a temporary .NET SDK of the right version in $WORK: an SDK that is already installed may be a
+# newer major version, which the dotnet command would pick and which may not build this version.
 ensure_sdk() {
-  local existing
-  existing="$(command -v dotnet 2>/dev/null || true)"
-  [[ -z "$existing" && -x /usr/local/share/dotnet/dotnet ]] && existing=/usr/local/share/dotnet/dotnet
-  if [[ -n "$existing" ]] && "$existing" --list-sdks 2>/dev/null | grep -q "^${DOTNET_CHANNEL%%.*}\."; then
-    DOTNET="$existing"
-    info "Using the installed .NET SDK ($("$DOTNET" --version))."
-    return 0
-  fi
   info "Downloading a temporary .NET ${DOTNET_CHANNEL} SDK to build the panel (removed afterwards)…"
   curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$WORK/dotnet-install.sh" || die "Could not download https://dot.net/v1/dotnet-install.sh."
   bash "$WORK/dotnet-install.sh" --channel "$DOTNET_CHANNEL" --install-dir "$WORK/dotnet" --no-path >"$WORK/dotnet-install.log" 2>&1 \
@@ -567,6 +571,12 @@ PLIST
     <string>${UPDATER}</string>
     <string>--request</string>
   </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/var/root</string>
+    <key>TMPDIR</key><string>/tmp/</string>
+    <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin</string>
+  </dict>
   <key>WatchPaths</key>
   <array>
     <string>${data_physical}/update-request</string>
