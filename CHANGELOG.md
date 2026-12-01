@@ -10,6 +10,8 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Added
 
 - **macOS (Mac mini) as a server**: `deploy/macos/install.sh` installs the panel and MediaMTX on a Mac with Apple Silicon or Intel (macOS 13 or newer) as launchd services that start at boot, with the same questions, one-time password and paths as the Debian installer. It builds a self-contained panel for the Mac's chip, keeps the Mac awake and lets it restart after a power failure, allows the services through the macOS firewall and installs ffmpeg with Homebrew for Restream. *Update now* under Info, the release channels and backups work the same as on Debian. (#32)
@@ -19,6 +21,13 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - *Update now* on macOS failed while building, because launchd starts the updater without HOME and TMPDIR. (#34)
 - The macOS installer always builds with its own .NET 10 SDK, in /private/tmp: building a downloaded version through the /tmp link failed (*Update now*). (#34)
 - The macOS installer checks free ports with netstat instead of lsof, which could hang for a long time on a Mac. (#34)
+- **Proxmox CT template**: every release now has a ready-made Proxmox container template (`mediamtx-panel-<version>-debian-13-amd64.tar.zst`) with the panel, .NET 10, ffmpeg and MediaMTX installed. Add it in Proxmox under *storage* → **CT Templates** → **Download from URL** and create containers from it with **Create CT**. At its first start the container makes its own secrets and one-time administrator password, and its console shows only the panel address, login and password (the password disappears once you have chosen your own). Built by the new *Proxmox CT template* workflow, which the Release workflow runs for every release. (#31)
+
+### Changed
+
+- The Debian 13 installer works on any bare Debian 13 system with systemd: bare metal, a VM or a container. In a container without systemd (such as Docker) it explains what to use instead. (#31)
+- The installers ask less: one choice between the default settings and *Advanced* (components, port, admin, addresses). After the installation they show only the panel address, the administrator login and the one-time password; everything else is set up in the web interface. (#31)
+- Containers made by `create-lxc.sh` no longer get a random root password that was printed at the end; set one under *Advanced* or use `pct enter <CTID>`. (#31)
 
 ### Fixed
 
@@ -105,7 +114,8 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 - The Proxmox script picks the Debian template that matches the host's processor, so the container starts on x86 hosts. (#4)
 - The installer runs in a clean environment inside the container with an English locale, so the .NET build no longer stops. (#5)
 
-[Unreleased]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/releases/tag/v1.5.0
 [1.4.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/releases/tag/v1.4.0
 [1.3.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/commits/main
 [1.2.0]: https://github.com/rhisijmuiden/Mediamtx-controlpanel/pull/12
