@@ -111,9 +111,10 @@ public class ViewerReportService(
     /// </summary>
     internal string ViewerKey(string? ip, string? ticket)
     {
-        using var hmac = new HMACSHA256(HashKey());
-        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes($"{ip}|{ticket}"));
-        return Convert.ToHexStringLower(hash, 0, 12);
+        // HashData instead of a new HMACSHA256 instance: this runs for every request the auth hook allows.
+        Span<byte> hash = stackalloc byte[HMACSHA256.HashSizeInBytes];
+        HMACSHA256.HashData(HashKey(), Encoding.UTF8.GetBytes($"{ip}|{ticket}"), hash);
+        return Convert.ToHexStringLower(hash[..12]);
     }
 
     private byte[] HashKey()

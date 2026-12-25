@@ -10,6 +10,19 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 
 ## [Unreleased]
 
+### Changed
+
+- MediaMTX 1.23.0 in the installers, Docker Compose and the SSH setup.
+- MailKit 5.2.0, Bootstrap 5.3.9 and Bootstrap Icons 1.13.2.
+- hls.js 1.7.5 is now served by the panel itself instead of jsDelivr, so the players no longer load scripts from a CDN.
+- Faster MediaMTX authentication hook, which runs for every publish, viewer and HLS request: database contexts are pooled and the hook's queries are compiled once (about 40% less time and 60% less memory per request in a local measurement).
+- Fewer allocations per request in the Cloudflare client-address check and the anonymous viewer key.
+- Removed unused code: an unused order lookup, unused backup-target properties, unused `using` directives, a stale `Data/app.db` project item and 15 translations of texts that are no longer shown.
+
+### Security
+
+- ASP.NET Core and EF Core 10.0.16, with fixes for GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr and GHSA-jhxf-6qff-p2jg.
+
 ## [1.5.0] - 2026-12-01
 
 ### Added
