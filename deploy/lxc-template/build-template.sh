@@ -17,7 +17,7 @@ set -euo pipefail
 ARCH=amd64
 PVE_IMAGES="${PVE_IMAGES:-http://download.proxmox.com/images/system}"
 BASE_TEMPLATE="${BASE_TEMPLATE:-}"                 # empty = newest debian-13-standard of Proxmox
-MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.21.2}"
+MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.23.0}"
 RELEASE_CHANNEL="${RELEASE_CHANNEL:-stable}"
 APP_DIR=""
 VERSION=""

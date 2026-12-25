@@ -1,3 +1,4 @@
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MediaMtxPanel.Data;
@@ -46,7 +47,7 @@ public sealed class MailService(
         await client.ConnectAsync(mail.Host, mail.Port, options, ct);
         if (!string.IsNullOrEmpty(mail.UserName))
             await client.AuthenticateAsync(mail.UserName, Unprotect(mail.PasswordProtected) ?? "", ct);
-        await client.SendAsync(message, ct);
+        await client.SendAsync(new SendRequest(message), ct);
         await client.DisconnectAsync(true, ct);
     }
 

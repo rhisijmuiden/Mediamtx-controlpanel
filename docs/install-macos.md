@@ -108,7 +108,7 @@ sudo PUBLIC_HOST=stream.example.com ADMIN_EMAIL=me@example.com \
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@localhost` / random | First administrator (one-time password) |
 | `PANEL_HOST` | IP address of the Mac | Address at which browsers and MediaMTX servers reach the panel |
 | `PUBLIC_HOST` | `PANEL_HOST` | Address in the stream URLs |
-| `MEDIAMTX_VERSION` | `1.21.2` | MediaMTX version |
+| `MEDIAMTX_VERSION` | `1.23.0` | MediaMTX version |
 | `INSTALL_FFMPEG` | `auto` | `auto` = with Homebrew when it is there, `no` = never |
 | `RELEASE_CHANNEL` | `stable` | `stable` or `test` |
 

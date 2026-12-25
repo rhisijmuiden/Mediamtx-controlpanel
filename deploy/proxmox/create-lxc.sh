@@ -40,7 +40,7 @@ CT_SSH_KEY="${CT_SSH_KEY:-}"                       # optional path to a public k
 
 # Panel / MediaMTX settings (passed into the container)
 INSTALL_MEDIAMTX="${INSTALL_MEDIAMTX:-yes}"        # also install MediaMTX in the same container
-MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.21.2}"
+MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.23.0}"
 PANEL_PORT="${PANEL_PORT:-8080}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@localhost}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"               # empty = random

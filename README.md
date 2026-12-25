@@ -515,7 +515,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-co
 | `CT_IP` / `CT_GW` / `CT_DNS` | `dhcp` / empty / empty | IP settings |
 | `CT_PASSWORD` / `CT_SSH_KEY` | none / empty | Root access to the container (`CT_SSH_KEY` is a path to a public key file) |
 | `INSTALL_MEDIAMTX` | `yes` | Install MediaMTX in the same container |
-| `MEDIAMTX_VERSION` | `1.21.2` | MediaMTX version (from GitHub releases) |
+| `MEDIAMTX_VERSION` | `1.23.0` | MediaMTX version (from GitHub releases) |
 | `PANEL_PORT` | `8080` | Panel port |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@localhost` / random | First administrator (the password is one-time) |
 | `REPO` / `REPO_BRANCH` | `rhisijmuiden/Mediamtx-controlpanel` / `main` | Where the source code comes from |
@@ -598,7 +598,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediamtx-co
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@localhost` / random | First administrator (the password is one-time) |
 | `PANEL_HOST` | first IP of the machine | Address at which browsers and MediaMTX servers reach the panel |
 | `PUBLIC_HOST` | `PANEL_HOST` | Address in the stream URLs of the local MediaMTX |
-| `MEDIAMTX_VERSION` | `1.21.2` | MediaMTX version (from GitHub releases) |
+| `MEDIAMTX_VERSION` | `1.23.0` | MediaMTX version (from GitHub releases) |
 | `REPO` / `REPO_BRANCH` | `rhisijmuiden/Mediamtx-controlpanel` / `main` | Where the source code comes from |
 
 Running `bash deploy/debian/install.sh` from a copy of this repository also works, and then uses that copy.
@@ -707,7 +707,7 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/rhisijmuiden/Mediam
 Under **Servers → Add server** you fill in the server's API URL and public address. Then there are two ways to prepare MediaMTX on that server:
 
 - **Over SSH**: turn on *Configure MediaMTX on the server over SSH* and enter the SSH host, user and password (or a private key). The user must be root or allowed to use sudo. The panel:
-  1. finds MediaMTX (a systemd service, a Docker container with a mounted `mediamtx.yml`, or the usual install locations) and installs MediaMTX v1.21.2 as `mediamtx.service` if it is missing (turn this off if you prefer to install it yourself);
+  1. finds MediaMTX (a systemd service, a Docker container with a mounted `mediamtx.yml`, or the usual install locations) and installs MediaMTX v1.23.0 as `mediamtx.service` if it is missing (turn this off if you prefer to install it yourself);
   2. checks that the server can reach the panel at the *panel address*; if not, it stops without changing anything;
   3. sets `authMethod: http`, `authHTTPAddress` (with this server's secret), `authHTTPExclude: []`, `api: yes` and `apiAddress` in `mediamtx.yml`, keeping a backup next to it (`mediamtx.yml.bak-<date>`), and restarts MediaMTX. If MediaMTX does not start with the new file, the backup is put back;
   4. connects to the Control API and adds the server. If nothing could be changed on the server, the server is not added and the page shows why.
