@@ -28,7 +28,7 @@ set -euo pipefail
 
 # ---------------------------------------------------------------- settings
 INSTALL_MEDIAMTX="${INSTALL_MEDIAMTX:-yes}"        # "no" = only the control panel, no local MediaMTX
-MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.21.2}"
+MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.23.0}"
 PANEL_PORT="${PANEL_PORT:-8080}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@localhost}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"               # empty = random
@@ -220,7 +220,7 @@ check_ports() {
 validate_settings() {
   [[ "$INSTALL_MEDIAMTX" == "yes" || "$INSTALL_MEDIAMTX" == "no" ]] || die "INSTALL_MEDIAMTX must be 'yes' or 'no'."
   { [[ "$PANEL_PORT" =~ ^[0-9]+$ ]] && (( PANEL_PORT > 0 && PANEL_PORT < 65536 )); } || die "Port must be a number between 1 and 65535."
-  [[ "$MEDIAMTX_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "MediaMTX version must look like 1.21.2."
+  [[ "$MEDIAMTX_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "MediaMTX version must look like 1.23.0."
   [[ "$ADMIN_EMAIL" == *@* ]] || die "Administrator email address must contain an @."
   [[ -n "$PANEL_HOST" ]] || die "Could not determine the IP address of this machine; set PANEL_HOST=…"
   check_ports

@@ -310,12 +310,6 @@ public class PaywallService(
         }
     }
 
-    public async Task<TicketOrder?> GetOrderAsync(Guid id, CancellationToken ct = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
-        return await db.Orders.AsNoTracking().Include(o => o.Stream).FirstOrDefaultAsync(o => o.Id == id, ct);
-    }
-
     /// <summary>Asks the provider for the latest status of an open order and records it.</summary>
     public async Task<TicketOrder?> RefreshOrderAsync(Guid id, CancellationToken ct = default)
     {

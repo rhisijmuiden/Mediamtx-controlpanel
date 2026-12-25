@@ -30,7 +30,11 @@ public static class Cloudflare
             return false;
         if (address.IsIPv4MappedToIPv6)
             address = address.MapToIPv4();
-        return Ranges.Any(r => r.Contains(address));
+        // A plain loop: this runs for every request, and Any() with a capturing lambda allocates each time.
+        foreach (var range in Ranges)
+            if (range.Contains(address))
+                return true;
+        return false;
     }
 
     /// <summary>

@@ -8,7 +8,7 @@ set -euo pipefail
 PUBLISH_DIR="$(cd "${1:?Usage: start-demo.sh <published panel folder>}" && pwd)"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DEMO_DIR="${DEMO_DIR:-$(mktemp -d)}"
-MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.21.2}"
+MEDIAMTX_VERSION="${MEDIAMTX_VERSION:-1.23.0}"
 SECRET=demo-hook-secret
 mkdir -p "$DEMO_DIR"
 

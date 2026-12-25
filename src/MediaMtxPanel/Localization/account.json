@@ -54,11 +54,6 @@
     "de": "Bei der Verarbeitung deiner Anfrage ist ein Fehler aufgetreten.",
     "fr": "Une erreur s'est produite lors du traitement de votre demande."
   },
-  "Associate your {0} account.": {
-    "nl": "Koppel je {0}-account.",
-    "de": "Verknüpfe dein {0}-Konto.",
-    "fr": "Associez votre compte {0}."
-  },
   "Authenticator app": {
     "nl": "Authenticator-app",
     "de": "Authenticator-App",
@@ -348,11 +343,6 @@
     "nl": "Fout van externe provider: {0}",
     "de": "Fehler vom externen Anbieter: {0}",
     "fr": "Erreur du fournisseur externe : {0}"
-  },
-  "Error loading external login information during confirmation.": {
-    "nl": "Fout bij het laden van de externe logingegevens tijdens de bevestiging.",
-    "de": "Fehler beim Laden der externen Anmeldeinformationen während der Bestätigung.",
-    "fr": "Erreur lors du chargement des informations de connexion externe pendant la confirmation."
   },
   "Error loading external login information.": {
     "nl": "Fout bij het laden van de externe logingegevens.",
@@ -683,11 +673,6 @@
     "nl": "Bevestig je wachtwoord.",
     "de": "Bitte bestätige dein Passwort.",
     "fr": "Veuillez confirmer votre mot de passe."
-  },
-  "Please enter your email.": {
-    "nl": "Voer je e-mailadres in.",
-    "de": "Bitte gib deine E-Mail-Adresse ein.",
-    "fr": "Veuillez saisir votre adresse e-mail."
   },
   "Please enter your password.": {
     "nl": "Voer je wachtwoord in.",
@@ -1148,11 +1133,6 @@
     "nl": "Het is verstandig een nieuwe set herstelcodes te genereren.",
     "de": "Du solltest einen neuen Satz Wiederherstellungscodes erzeugen.",
     "fr": "Vous devriez générer un nouveau jeu de codes de récupération."
-  },
-  "You've successfully authenticated with {0}. Please enter an email address for this site below and click the Register button to finish logging in.": {
-    "nl": "Je bent aangemeld via {0}. Voer hieronder een e-mailadres voor deze site in en klik op Registreren om het inloggen af te ronden.",
-    "de": "Du hast dich erfolgreich über {0} authentifiziert. Gib unten eine E-Mail-Adresse für diese Seite ein und klicke auf Registrieren, um die Anmeldung abzuschließen.",
-    "fr": "Vous vous êtes authentifié avec {0}. Saisissez ci-dessous une adresse e-mail pour ce site et cliquez sur S'inscrire pour terminer la connexion."
   },
   "Your account contains personal data that you have given us. This page allows you to download or delete that data.": {
     "nl": "Je account bevat persoonsgegevens die je ons hebt gegeven. Op deze pagina kun je die gegevens downloaden of verwijderen.",

@@ -14,6 +14,20 @@ public static class MediaMtxAuthEndpoint
 {
     public const string TicketUser = "ticket";
 
+    // Compiled once: the hook runs for every publish, read and HLS request, so skip EF's per-call query lookup.
+    private static readonly Func<ApplicationDbContext, string, CancellationToken, Task<MediaServer?>> ServerBySecret =
+        EF.CompileAsyncQuery((ApplicationDbContext db, string secret, CancellationToken ct) =>
+            db.Servers.AsNoTracking().FirstOrDefault(s => s.HookSecret == secret));
+
+    private static readonly Func<ApplicationDbContext, int, string, CancellationToken, Task<StreamDefinition?>> StreamByPath =
+        EF.CompileAsyncQuery((ApplicationDbContext db, int serverId, string path, CancellationToken ct) =>
+            db.Streams.AsNoTracking().FirstOrDefault(s => s.ServerId == serverId && s.Name == path));
+
+    private static readonly Func<ApplicationDbContext, int, string, DateTime, CancellationToken, Task<bool>> HasValidTicket =
+        EF.CompileAsyncQuery((ApplicationDbContext db, int streamId, string token, DateTime now, CancellationToken ct) =>
+            db.Orders.Any(o => o.StreamId == streamId && o.AccessToken == token
+                && o.Status == OrderStatus.Paid && o.AccessExpiresAt > now));
+
     public record AuthRequest(
         string? Ip, string? User, string? Password, string? Token,
         string? Action, string? Path, string? Protocol, string? Id, string? Query);
@@ -38,7 +52,7 @@ public static class MediaMtxAuthEndpoint
         var secret = http.Request.Query["secret"].ToString();
         var server = secret.Length == 0
             ? null
-            : await db.Servers.AsNoTracking().FirstOrDefaultAsync(s => s.HookSecret == secret, ct);
+            : await ServerBySecret(db, secret, ct);
         if (server is null || !server.Enabled)
         {
             logger.LogWarning("Auth hook called with an unknown secret or disabled server from {Remote}",
@@ -70,15 +84,12 @@ public static class MediaMtxAuthEndpoint
             case "read":
             case "playback":
                 var path = req.Path ?? "";
-                stream = await db.Streams.AsNoTracking()
-                    .FirstOrDefaultAsync(s => s.ServerId == server.Id && s.Name == path, ct);
+                stream = await StreamByPath(db, server.Id, path, ct);
                 allowed = stream is { Enabled: true } && IsAllowed(stream, req.Action, user, pass);
                 // Paying viewers watch with user "ticket" and their ticket token as password.
                 if (!allowed && stream is { Enabled: true, PaywallEnabled: true } && req.Action == "read" && user == TicketUser)
                 {
-                    var now = DateTime.UtcNow;
-                    allowed = await db.Orders.AnyAsync(o => o.StreamId == stream.Id && o.AccessToken == pass
-                        && o.Status == OrderStatus.Paid && o.AccessExpiresAt > now, ct);
+                    allowed = await HasValidTicket(db, stream.Id, pass, DateTime.UtcNow, ct);
                 }
                 break;
 

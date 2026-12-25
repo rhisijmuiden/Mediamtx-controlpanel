@@ -2,7 +2,8 @@
 // with HLS (hls.js) as alternative. Used by the customer portal (through JS interop) and by the
 // public watch page (auto-initialised from data-player attributes) and by the embedded player (embed/embed.js).
 (function () {
-    const HLS_JS = "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js";
+    // hls.js is served by the panel itself (wwwroot/lib/hls.js), next to this script: no third-party CDN.
+    const HLS_JS = new URL("../lib/hls.js/hls.min.js", document.currentScript?.src || location.href).href;
     const players = new WeakMap();
     const scripts = {};
 

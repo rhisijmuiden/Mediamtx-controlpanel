@@ -78,7 +78,7 @@ public sealed class BackupService(
 
     // ---------------------------------------------------------------- connection test and listing
 
-    /// <summary>Connects, creates the folder and lists it. <paramref name="hostKey"/> gets the SSH fingerprint when one was seen.</summary>
+    /// <summary>Connects, creates the folder and lists it. HostKey gets the SSH fingerprint when one was seen.</summary>
     public async Task<(BackupResult Result, string? HostKey)> TestAsync(BackupLogin login, CancellationToken ct = default)
     {
         string? seen = null;
@@ -242,6 +242,12 @@ public sealed class BackupService(
     }
 
     /// <summary>Chunks not stored yet, read again from the files so a large database never sits in memory.</summary>
+    private static bool IsPlainFileName(string name) =>
+        !string.IsNullOrWhiteSpace(name) && name != "." && name != ".." && Path.GetFileName(name) == name
+        && name.IndexOfAny(['/', '\\']) < 0;
+
+    private static bool IsSha256Hex(string hash) => hash.Length == 64 && hash.All(char.IsAsciiHexDigit);
+
     private static IEnumerable<KeyValuePair<string, byte[]>> NewChunks(List<(string Entry, string Path)> sources, HashSet<string> known)
     {
         var written = new HashSet<string>(known);
@@ -336,6 +342,12 @@ public sealed class BackupService(
             var manifest = BackupArchive.ReadManifest(targetPath, passphrase);
             if (Version.TryParse(manifest.AppVersion, out var made) && Version.TryParse(BuildInfo.Version, out var running) && made > running)
                 return new(false, L["This backup was made by version {0}. Update the panel to that version or newer before restoring it.", manifest.AppVersion]);
+            // The manifest comes from the remote location: only accept plain archive names and chunk hashes,
+            // so a tampered manifest cannot point Path.Combine outside the work folder.
+            if (manifest.Base.FirstOrDefault(b => !IsPlainFileName(b)) is { } badBase)
+                throw new InvalidDataException($"Unexpected archive name {badBase} in the backup.");
+            if (manifest.Files.SelectMany(f => f.Chunks).FirstOrDefault(h => !IsSha256Hex(h)) is { } badChunk)
+                throw new InvalidDataException($"Unexpected chunk name {badChunk} in the backup.");
             var missing = manifest.Base.Where(b => !remote.Contains(b)).ToList();
             if (missing.Count > 0)
                 return new(false, L["This backup builds on {0}, which is missing at the remote location.", string.Join(", ", missing)]);

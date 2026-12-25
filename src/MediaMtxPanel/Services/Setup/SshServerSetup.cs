@@ -61,7 +61,7 @@ public record SshSetupResult(bool Ok, string Message);
 public class SshServerSetup(ILogger<SshServerSetup> logger, TextLocalizer L)
 {
     /// <summary>Installed when the server has no MediaMTX yet; same version as the panel's own installer.</summary>
-    public const string MediaMtxVersion = "1.21.2";
+    public const string MediaMtxVersion = "1.23.0";
 
     private enum Elevation { Root, Sudo, SudoWithPassword }
 

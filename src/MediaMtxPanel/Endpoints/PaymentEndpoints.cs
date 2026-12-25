@@ -1,9 +1,7 @@
 using MediaMtxPanel.Data;
-using MediaMtxPanel.Options;
 using MediaMtxPanel.Services;
 using MediaMtxPanel.Services.Payments;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace MediaMtxPanel.Endpoints;
 
