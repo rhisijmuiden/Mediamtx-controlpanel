@@ -314,11 +314,6 @@
     "de": "Webserver-Einstellungen",
     "fr": "Paramètres du serveur web"
   },
-  "The port on which the panel's web interface can be reached.": {
-    "nl": "De poort waarop de webinterface van het paneel bereikbaar is.",
-    "de": "Der Port, unter dem die Weboberfläche des Panels erreichbar ist.",
-    "fr": "Le port sur lequel l'interface web du panneau est accessible."
-  },
   "Port {0} could not be used at startup ({1}), so the panel runs on port {2}.": {
     "nl": "Poort {0} kon bij het opstarten niet worden gebruikt ({1}), daarom draait het paneel op poort {2}.",
     "de": "Port {0} konnte beim Start nicht verwendet werden ({1}), daher läuft das Panel auf Port {2}.",

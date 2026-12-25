@@ -47,10 +47,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Data\app.db" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="FluentFTP" Version="55.1.0" />
     <!-- Transitive via Microsoft.IdentityModel.Tokens (OpenID Connect), which still asks for 10.0.2
          (GHSA-jhxf-6qff-p2jg). Drop this pin once IdentityModel depends on a patched version. -->

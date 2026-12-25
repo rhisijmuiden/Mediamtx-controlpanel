@@ -78,7 +78,7 @@ public sealed class BackupService(
 
     // ---------------------------------------------------------------- connection test and listing
 
-    /// <summary>Connects, creates the folder and lists it. <paramref name="hostKey"/> gets the SSH fingerprint when one was seen.</summary>
+    /// <summary>Connects, creates the folder and lists it. HostKey gets the SSH fingerprint when one was seen.</summary>
     public async Task<(BackupResult Result, string? HostKey)> TestAsync(BackupLogin login, CancellationToken ct = default)
     {
         string? seen = null;

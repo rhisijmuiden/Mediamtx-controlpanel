@@ -42,9 +42,6 @@ public record BackupTarget
     /// <summary>SCP/SFTP: SHA256 fingerprint of the server's host key, trusted on first connection.</summary>
     public string? HostKeyFingerprint { get; init; }
 
-    public bool IsSsh => Protocol is BackupProtocol.Scp or BackupProtocol.Sftp;
-    public bool IsFtp => Protocol is BackupProtocol.Ftp or BackupProtocol.Ftps or BackupProtocol.FtpsImplicit;
-
     public static int DefaultPort(BackupProtocol protocol) => protocol switch
     {
         BackupProtocol.Ftp or BackupProtocol.Ftps => 21,
