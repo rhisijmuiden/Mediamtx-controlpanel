@@ -18,6 +18,9 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   MEDIAMTX_VERSION: "1.23.0"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

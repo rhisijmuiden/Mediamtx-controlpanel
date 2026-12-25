@@ -22,6 +22,10 @@ Added, Changed, Deprecated, Removed, Fixed or Security, and rename Unreleased to
 ### Security
 
 - ASP.NET Core and EF Core 10.0.16, with fixes for GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr and GHSA-jhxf-6qff-p2jg.
+- The media proxy ("through the panel") no longer passes the panel's sign-in cookie on to the MediaMTX server.
+- Restore only accepts plain archive names and chunk hashes from a backup's manifest.
+- SSH.NET 2026.0.1 (SCP path traversal fix, CVE-2026-48798).
+- The build workflow runs with read-only repository access by default.
 
 ## [1.5.0] - 2026-12-01
 

@@ -69,6 +69,8 @@ public static class MediaProxyEndpoints
             var path = string.Join('/', rest.Split('/').Select(Uri.EscapeDataString));
             proxyRequest.RequestUri = new Uri($"{destinationPrefix}/{path}{http.Request.QueryString}");
             proxyRequest.Headers.Host = null;
+            // MediaMTX needs no cookies: never pass the panel's sign-in cookie to a (possibly remote, plain HTTP) server.
+            proxyRequest.Headers.Remove("Cookie");
             // The viewer's address (already taken from the reverse proxy's X-Forwarded-For by UseForwardedHeaders);
             // MediaMTX uses it when the panel is listed in hlsTrustedProxies / webrtcTrustedProxies.
             proxyRequest.Headers.Remove("X-Forwarded-For");
